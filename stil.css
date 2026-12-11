@@ -41,10 +41,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .atla:focus{top:12px}
 
 /* altı çizili bağlantı: çizgi soldan dolar */
-.ust-yol a,.acilis-kunye a,.hakkinda-metin a,.studyo-bag a,.kanal a,.alt-kunye a{
+.ust-yol a,.hakkinda-metin a,.studyo-bag a,.kanal a,.alt-kunye a{
   background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;
   transition:background-size .45s var(--ease);padding-bottom:2px}
-.ust-yol a:hover,.acilis-kunye a:hover,.hakkinda-metin a:hover,.studyo-bag a:hover,.kanal a:hover,.alt-kunye a:hover{background-size:100% 1px}
+.ust-yol a:hover,.hakkinda-metin a:hover,.studyo-bag a:hover,.kanal a:hover,.alt-kunye a:hover{background-size:100% 1px}
 .hakkinda-metin a{background-size:100% 1px;background-image:linear-gradient(rgba(27,23,20,.38),rgba(27,23,20,.38))}
 .hakkinda-metin a:hover{background-image:linear-gradient(currentColor,currentColor)}
 
@@ -78,9 +78,23 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .mercek.hazir.etkin .mercek-kat{opacity:1}
 @keyframes don{to{transform:rotate(360deg)}}
 
-.acilis-kunye{padding-top:6px;border-top:1px solid var(--cizgi);display:flex;justify-content:flex-start;gap:24px;font-family:var(--mono);font-size:var(--m);color:var(--soluk)}
-.acilis-kunye{align-items:center}
-.acilis-kunye a{color:var(--yazi);min-height:44px;display:inline-flex;align-items:center;gap:6px;background-position:0 calc(100% - 10px)}
+/* açılış şeridi: solda öne çıkan film, sağda stüdyonun imzası. İlk ekranda ikisi de görünür. */
+.acilis-kunye{padding-top:14px;border-top:1px solid var(--cizgi);display:flex;justify-content:space-between;align-items:center;gap:12px 24px;font-family:var(--mono);font-size:var(--m);color:var(--soluk)}
+.acilis-film{display:inline-flex;align-items:center;gap:clamp(12px,1.2vw,18px);min-height:44px;min-width:0;color:var(--yazi)}
+.acilis-film-kare{position:relative;flex:none;width:clamp(96px,8.6vw,136px);aspect-ratio:16/9;overflow:hidden;border-radius:2px;background:var(--derin)}
+.acilis-film-kare img,.acilis-film-kare video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.acilis-film-kare img{transition:transform 1.2s var(--ease)}
+.acilis-film-kare video{opacity:0;transition:opacity .5s var(--ease)}
+.acilis-film-kare.oynuyor video{opacity:1}
+.acilis-film-yazi{display:flex;flex-direction:column;gap:3px;line-height:1.2;min-width:0}
+.acilis-film-ad{align-self:flex-start;font-family:var(--govde);font-size:var(--g);font-weight:540;letter-spacing:-.012em;
+  background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .45s var(--ease);padding-bottom:1px}
+.acilis-film-tur{color:var(--soluk);white-space:nowrap}
+.acilis-film:hover .acilis-film-ad{background-size:100% 1px}
+.acilis-film:hover .acilis-film-kare img{transform:scale(1.04)}
+.acilis-studyo{display:inline-flex;align-items:center;gap:8px;min-height:44px;flex:none;color:var(--soluk);transition:opacity .3s}
+.acilis-studyo img{width:clamp(104px,10vw,156px);height:auto}
+.acilis-studyo:hover{opacity:.7}
 
 /* bölüm */
 .bolum{padding:0 var(--kenar) var(--bosluk)}
@@ -193,6 +207,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .ust-yol{gap:clamp(12px,4vw,18px)}
   .acilis-cumle{grid-column:1/-1;max-width:none;padding-bottom:12px}
   .mercek{grid-column:1/-1;width:min(84%,46vh)}
+  .acilis-kunye{padding-top:6px}
+  .acilis-film-kare{display:none}
+  .acilis-studyo img{width:clamp(88px,27vw,112px)}
   .is--dar,.is--tek{grid-column:1/-1}
   .is--uclu:not(.is--tek) .kunye h3{min-height:2.5em}
   .hakkinda-metin{grid-column:1/-1;grid-row:auto}
@@ -213,7 +230,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .mercek-halka svg{animation:none}
 }
 @media print{
-  .ust,.kopyala,.kopyala-durum,.film-dugme,.tc,.atla,.kare video,.studyo-logo img,.mercek-kat,.mercek-halka{display:none !important}
+  .ust,.kopyala,.kopyala-durum,.film-dugme,.tc,.atla,.kare video,.acilis-film-kare video,.studyo-logo img,.mercek-kat,.mercek-halka{display:none !important}
   .alt{background:none}
   .alt,.alt *{color:#000 !important}
   .studyo-logo::before{content:"Cold Open"}

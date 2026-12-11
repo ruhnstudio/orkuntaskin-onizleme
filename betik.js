@@ -44,6 +44,7 @@
      Aynı anda tek film kaynağı bağlı kalır; her karede oynat/durdur düğmesi ve zaman kodu var. */
   var kareler = [].slice.call(document.querySelectorAll('.kare[data-film]'));
   var etkin = null;
+  var onizlemeDur = function () {}; /* açılış şeridindeki önizleme kurulunca dolar */
 
   function sureYaz(sn) {
     sn = Math.max(0, Math.floor(sn || 0));
@@ -98,6 +99,7 @@
     return v;
   }
   function oynat(kare, elle) {
+    onizlemeDur();
     if (etkin && etkin !== kare) durdur(etkin);
     etkin = kare;
     var v = kare._film || filmKur(kare);
@@ -182,6 +184,66 @@
     });
     var tercih = function () { if (azHareket.matches) kareler.forEach(function (k) { if (!k._elle) durdur(k); }); };
     if (azHareket.addEventListener) azHareket.addEventListener('change', tercih);
+  }
+
+  /* 3b · açılış şeridi: Es Cubells önizlemesi. Masaüstünde küçük karede sessiz döner;
+     tıklayınca sayfa filme iner ve asıl kare oynar. Dokunmatikte kare yalnız fotoğraf kalır,
+     asıl kare görününce kendisi oynar. Aynı anda tek film kaynağı kuralı burada da geçerli. */
+  var onFilm = document.getElementById('acilis-film');
+  var hedefId = onFilm ? (onFilm.getAttribute('href') || '').slice(1) : '';
+  var hedef = hedefId && document.getElementById(hedefId);
+  var esKare = hedef && hedef.querySelector('.kare[data-film]');
+  var onKare = onFilm && onFilm.querySelector('.acilis-film-kare');
+  if (esKare && onKare && esKare._dugme) {
+    var onV = null, onGorunur = false;
+    onizlemeDur = function () {
+      if (!onV) return;
+      var v = onV;
+      onV = null;
+      onKare.classList.remove('oynuyor');
+      v.pause();
+      setTimeout(function () {
+        v.removeAttribute('src'); v.load();
+        if (v.parentNode) v.parentNode.removeChild(v);
+      }, 540);
+    };
+    var onOynat = function () {
+      if (onV || dokunmatik || !onGorunur || !kendiliginden()) return;
+      if (etkin && etkin._istek) return;
+      if (!onKare.offsetWidth) return; /* dar ekranda kare gizli */
+      var v = onV = document.createElement('video');
+      v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      v.preload = 'none'; v.tabIndex = -1; v.disablePictureInPicture = true;
+      v.addEventListener('playing', function () { if (onV === v) onKare.classList.add('oynuyor'); });
+      ['pause', 'ended', 'error'].forEach(function (olay) {
+        v.addEventListener(olay, function () { if (onV === v) onKare.classList.remove('oynuyor'); });
+      });
+      v.src = esKare.getAttribute('data-film');
+      onKare.appendChild(v);
+      var soz = v.play();
+      if (soz && soz.catch) soz.catch(function () { if (onV === v) onizlemeDur(); });
+    };
+    if (gozcuVar && !dokunmatik) {
+      new IntersectionObserver(function (g) {
+        onGorunur = g[0].isIntersecting;
+        if (onGorunur) onOynat(); else onizlemeDur();
+      }, { threshold: 0.5 }).observe(onKare);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) onizlemeDur(); else onOynat();
+      });
+      if (azHareket.addEventListener) azHareket.addEventListener('change', function () {
+        if (azHareket.matches) onizlemeDur(); else onOynat();
+      });
+      /* asıl kare durunca önizleme görünürse yeniden döner */
+      hedef.addEventListener('pointerleave', function () { setTimeout(onOynat, 600); });
+    }
+    onFilm.addEventListener('click', function () {
+      onizlemeDur();
+      if (dokunmatik || !kendiliginden()) return;
+      esKare._kapali = false;
+      setTimeout(function () { oynat(esKare, true); }, 80);
+    });
   }
 
   /* 4 · e-posta kopyalama */
