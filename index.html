@@ -4,23 +4,29 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Orkun Taşkın · Kreatif direktör</title>
-<meta name="description" content="Orkun Taşkın, kreatif direktör ve Cold Open’ın kurucusu. Seçili işler ve iletişim.">
+<title>Orkun Taşkın · Kreatif direktör ve Cold Open kurucusu</title>
+<meta name="description" content="Orkun Taşkın, kreatif direktör ve Cold Open’ın kurucusu. Konaklama, gastronomi, gayrimenkul, teknoloji ve e-ticaret markaları için film, kimlik ve kampanya işleri.">
 <meta name="theme-color" content="#E8E6DF">
 <link rel="canonical" href="https://orkuntaskin.com/">
 <meta property="og:type" content="profile">
+<meta property="og:site_name" content="Orkun Taşkın">
 <meta property="og:locale" content="tr_TR">
-<meta property="og:title" content="Orkun Taşkın · Kreatif direktör">
-<meta property="og:description" content="Kreatif direktör ve Cold Open’ın kurucusu.">
+<meta property="og:title" content="Orkun Taşkın · Kreatif direktör ve Cold Open kurucusu">
+<meta property="og:description" content="Kreatif direktör ve Cold Open’ın kurucusu. Seçili işler ve iletişim.">
 <meta property="og:url" content="https://orkuntaskin.com/">
 <meta property="og:image" content="https://orkuntaskin.com/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Orkun Taşkın’ın portresi. Kreatif direktör ve Cold Open’ın kurucusu.">
+<meta property="og:image:alt" content="Orkun Taşkın’ın siyah beyaz portresi. Kreatif direktör ve Cold Open’ın kurucusu.">
+<meta property="profile:first_name" content="Orkun">
+<meta property="profile:last_name" content="Taşkın">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Orkun Taşkın · Kreatif direktör">
+<meta name="twitter:title" content="Orkun Taşkın · Kreatif direktör ve Cold Open kurucusu">
+<meta name="twitter:description" content="Kreatif direktör ve Cold Open’ın kurucusu. Seçili işler ve iletişim.">
 <meta name="twitter:image" content="https://orkuntaskin.com/og.jpg">
-<meta name="twitter:image:alt" content="Orkun Taşkın’ın portresi. Kreatif direktör ve Cold Open’ın kurucusu.">
+<meta name="twitter:image:alt" content="Orkun Taşkın’ın siyah beyaz portresi. Kreatif direktör ve Cold Open’ın kurucusu.">
+<link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="dokunma-simgesi.png">
 <link rel="preload" href="font/geist.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,15 +35,46 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "Orkun Taşkın",
-  "jobTitle": "Kreatif direktör",
-  "url": "https://orkuntaskin.com/",
-  "image": "https://orkuntaskin.com/medya/portre.webp",
-  "email": "mailto:hello@orkuntaskin.com",
-  "address": { "@type": "PostalAddress", "addressLocality": "Ankara", "addressCountry": "TR" },
-  "worksFor": { "@type": "Organization", "name": "Cold Open", "url": "https://coldopen.tr/" },
-  "sameAs": ["https://www.linkedin.com/in/orkuntaskin"]
+  "@graph": [
+    {
+      "@type": "ProfilePage",
+      "@id": "https://orkuntaskin.com/#sayfa",
+      "url": "https://orkuntaskin.com/",
+      "name": "Orkun Taşkın · Kreatif direktör ve Cold Open kurucusu",
+      "inLanguage": "tr",
+      "dateModified": "2026-12-11",
+      "mainEntity": { "@id": "https://orkuntaskin.com/#kisi" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://orkuntaskin.com/#kisi",
+      "name": "Orkun Taşkın",
+      "givenName": "Orkun",
+      "familyName": "Taşkın",
+      "jobTitle": "Kreatif direktör",
+      "description": "Kreatif direktör ve Cold Open’ın kurucusu.",
+      "url": "https://orkuntaskin.com/",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://orkuntaskin.com/medya/portre.webp",
+        "width": 1200,
+        "height": 1600
+      },
+      "email": "hello@orkuntaskin.com",
+      "address": { "@type": "PostalAddress", "addressLocality": "Ankara", "addressCountry": "TR" },
+      "knowsAbout": ["Kreatif yönetim", "Film yönetimi", "Görüntü yönetimi", "Havadan çekim", "Kurgu ve renk", "Marka kimliği", "Kampanya"],
+      "worksFor": { "@id": "https://coldopen.tr/#kurulus" },
+      "sameAs": ["https://www.linkedin.com/in/orkuntaskin"]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://coldopen.tr/#kurulus",
+      "name": "Cold Open",
+      "url": "https://coldopen.tr/",
+      "founder": { "@id": "https://orkuntaskin.com/#kisi" },
+      "sameAs": ["https://www.instagram.com/coldopentr/"]
+    }
+  ]
 }
 </script>
 </head>
@@ -48,7 +85,7 @@
   <a class="ust-ad" href="#bas" aria-label="Orkun Taşkın, sayfa başı">Orkun Taşkın</a>
   <nav class="ust-yol" aria-label="Sayfa içi">
     <a href="#isler">İşler</a>
-    <a href="#hakkimda">Hakkımda</a>
+    <a href="#hakkinda">Hakkında</a>
     <a href="#iletisim">İletişim</a>
   </nav>
 </header>
@@ -56,10 +93,18 @@
 <main id="bas">
 
   <section class="acilis" aria-labelledby="ad">
-    <h1 id="ad" class="acilis-cumle">
-      <span class="acilis-ad">Orkun Taşkın,</span>
-      kreatif direktör ve Cold&nbsp;Open’ın kurucusu.
-    </h1>
+    <div class="acilis-ic">
+      <h1 id="ad" class="acilis-cumle">
+        <span class="acilis-ad">Orkun Taşkın,</span>
+        kreatif direktör ve Cold&nbsp;Open’ın kurucusu.
+      </h1>
+      <figure class="mercek" id="mercek">
+        <img src="medya/portre-sb-720.webp"
+             srcset="medya/portre-sb-720.webp 720w, medya/portre-sb-1200.webp 1200w"
+             sizes="(min-width: 900px) 38vw, (min-width: 640px) 40vw, 80vw"
+             width="1200" height="1299" alt="Orkun Taşkın, siyah beyaz portre" fetchpriority="high">
+      </figure>
+    </div>
     <div class="acilis-kunye">
       <a href="#isler">Seçili işler <span aria-hidden="true">↓</span></a>
     </div>
@@ -72,12 +117,12 @@
 
     <div class="isler">
 
-      <article class="is is--genis" data-gel>
-        <div class="kare" data-film="medya/es-cubells.mp4">
+      <article class="is is--genis">
+        <div class="kare" data-film="medya/es-cubells.mp4" data-sure="8">
           <img src="medya/es-cubells-1200.webp"
-               srcset="medya/es-cubells-1200.webp 1200w, medya/es-cubells.webp 2400w"
+               srcset="medya/es-cubells-640.webp 640w, medya/es-cubells-1200.webp 1200w, medya/es-cubells.webp 2400w"
                sizes="(min-width: 900px) 61vw, (min-width: 500px) 92vw, calc(100vw - 40px)"
-               width="2400" height="1601" alt="DJ kabini etrafındaki kalabalık, Es Cubells gecesinden siyah beyaz kare" fetchpriority="high">
+               width="2400" height="1601" alt="DJ kabini etrafındaki kalabalık, Es Cubells gecesinden siyah beyaz kare">
         </div>
         <div class="kunye">
           <h3>Es Cubells</h3>
@@ -87,8 +132,11 @@
       </article>
 
       <article class="is is--dar" data-gel>
-        <div class="kare" data-film="medya/ruins.mp4">
-          <img src="medya/ruins.webp" width="1200" height="1500" loading="lazy" decoding="async"
+        <div class="kare" data-film="medya/ruins.mp4" data-sure="5.57">
+          <img src="medya/ruins.webp"
+               srcset="medya/ruins-720.webp 720w, medya/ruins.webp 1200w"
+               sizes="(min-width: 900px) 30vw, (min-width: 640px) 46vw, calc(100vw - 40px)"
+               width="1200" height="1500" loading="lazy" decoding="async"
                alt="Ruins Luxury Resort: havuz kenarında masada oturan kadın, yerde gazeteler">
         </div>
         <div class="kunye">
@@ -99,7 +147,18 @@
       </article>
 
       <article class="is is--uclu" data-gel>
-        <div class="kare" data-film="medya/danis.mp4">
+        <div class="kare kare--ust" data-film="medya/grand-blanco.mp4" data-sure="7.01">
+          <img src="medya/grand-blanco.webp" width="720" height="1280" loading="lazy" decoding="async"
+               alt="Grand Blanco Villaları: merdiven boşluğu ve sarkıt aydınlatma">
+        </div>
+        <div class="kunye">
+          <h3>Grand Blanco Villaları</h3>
+          <p class="kunye-tur">Gayrimenkul filmi</p>
+        </div>
+      </article>
+
+      <article class="is is--uclu" data-gel>
+        <div class="kare" data-film="medya/danis.mp4" data-sure="5.5">
           <img src="medya/danis.webp" width="720" height="1280" loading="lazy" decoding="async"
                alt="Danış Bodrum: koyda tekneler ve iskele">
         </div>
@@ -110,25 +169,14 @@
         </div>
       </article>
 
-      <article class="is is--uclu" data-gel>
-        <div class="kare" data-film="medya/grand-blanco.mp4">
-          <img src="medya/grand-blanco.webp" width="720" height="1280" loading="lazy" decoding="async"
-               alt="Grand Blanco Villaları: merdiven boşluğu ve sarkıt aydınlatma">
-        </div>
-        <div class="kunye">
-          <h3>Grand Blanco Villaları</h3>
-          <p class="kunye-tur">Gayrimenkul filmi</p>
-        </div>
-      </article>
-
       <article class="is is--uclu is--tek" data-gel>
         <div class="kare">
-          <img src="medya/sunset-social-club.webp" width="1080" height="1350" loading="lazy" decoding="async"
-               alt="Sunset Social Club kimliğinden Kasım atölye takvimi kapağı">
+          <img src="medya/ssc-kapi-karti.webp" width="1080" height="1350" loading="lazy" decoding="async"
+               alt="Sunset Social Club kimliğinden atölye kapı kartı: lacivert zeminde güneş işareti ve “DNA’nı Takıya Dönüştür Atölyesi” başlığı">
         </div>
         <div class="kunye">
           <h3>Sunset Social Club</h3>
-          <p class="kunye-tur">Kurumsal kimlik · atölye takvimi</p>
+          <p class="kunye-tur">Kurumsal kimlik ve uygulamaları</p>
           <p class="kunye-yer">Ankara · 2026</p>
         </div>
       </article>
@@ -136,20 +184,44 @@
     </div>
   </section>
 
-  <section class="bolum hakkimda" id="hakkimda" aria-labelledby="hakkimda-baslik" tabindex="-1">
+  <section class="bolum hakkinda" id="hakkinda" aria-labelledby="hakkinda-baslik" tabindex="-1">
     <header class="bolum-bas">
-      <h2 id="hakkimda-baslik">Hakkımda</h2>
+      <h2 id="hakkinda-baslik">Hakkında</h2>
     </header>
 
-    <div class="hakkimda-ic">
-      <figure class="portre" data-gel>
-        <img src="medya/portre.webp" width="1200" height="1600" loading="lazy" decoding="async" alt="Orkun Taşkın">
-      </figure>
+    <div class="hakkinda-ic">
+      <div class="hakkinda-metin" data-gel>
+        <p class="buyuk">Markaların nasıl görüneceğine karar veriyor: fikri kuruyor, çekimi yönetiyor, kurguyu ve rengi kendisi bitiriyor.</p>
+        <p>Kariyerine video prodüksiyonu ve dijital kampanya yönetimiyle başladı. Konaklama, gastronomi, gayrimenkul ve etkinlik markalarından teknoloji, eğitim, perakende ve e-ticaret şirketlerine uzanan geniş bir yelpazede çalıştı.</p>
+        <p>Bu işlerin tek çatı altında ve tek bir dille yürümesi için <a href="https://coldopen.tr/">Cold Open</a>’ı kurdu. Stüdyo bugün film, marka kimliği, web ve içerik üretiyor.</p>
+      </div>
 
-      <div class="hakkimda-metin" data-gel>
-        <p class="buyuk">2022’den beri etkinlik, konaklama, gastronomi ve gayrimenkul markaları için film yönetiyorum. Çekimi, kurguyu ve rengi de kendim yapıyorum.</p>
-        <p>İşlerin bir ucunda İstanbul’da Es Cubells gecelerinin canlı set filmleri var, öbür ucunda Ankara’da bir atölye kulübünün kimliği.</p>
-        <p><a href="https://coldopen.tr/">Cold Open</a>’ı kurdum. Stüdyoda film, web, kimlik ve içerik üretiyoruz.</p>
+      <div class="dizin" data-gel>
+        <div class="dizin-grup">
+          <h3>Alanlar</h3>
+          <ul>
+            <li>Etkinlik</li>
+            <li>Konaklama</li>
+            <li>Gastronomi</li>
+            <li>Gayrimenkul</li>
+            <li>Teknoloji</li>
+            <li>Eğitim</li>
+            <li>Perakende</li>
+            <li>E-ticaret</li>
+          </ul>
+        </div>
+        <div class="dizin-grup">
+          <h3>Zanaat</h3>
+          <ul>
+            <li>Kreatif yönetim</li>
+            <li>Film yönetimi</li>
+            <li>Görüntü yönetimi</li>
+            <li>Havadan çekim</li>
+            <li>Kurgu ve renk</li>
+            <li>Marka kimliği</li>
+            <li>Kampanya</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
@@ -161,8 +233,8 @@
   <section class="iletisim" aria-labelledby="iletisim-baslik">
     <h2 id="iletisim-baslik">İletişim</h2>
     <p class="eposta">
-      <a href="mailto:hello@orkuntaskin.com" id="eposta">hello@orkuntaskin.com</a>
-      <button type="button" class="kopyala" id="kopyala" hidden>Kopyala</button>
+      <a href="mailto:hello@orkuntaskin.com" id="eposta">hello@<wbr>orkuntaskin.com</a>
+      <button type="button" class="kopyala" id="kopyala" aria-label="E-posta adresini kopyala" hidden>Kopyala</button>
       <span class="kopyala-durum" id="kopyala-durum" role="status"></span>
     </p>
     <ul class="kanal">
@@ -175,7 +247,7 @@
   <section class="studyo" aria-labelledby="studyo-baslik">
     <h2 id="studyo-baslik">Stüdyo</h2>
     <a class="studyo-logo" href="https://coldopen.tr/" aria-label="Cold Open, stüdyonun sitesi">
-      <img src="logo/co-yazi-kagit-v3.svg" width="1600" height="312" alt="" loading="lazy">
+      <img src="logo/co-yazi-kagit-v4.svg" width="1600" height="312" alt="" loading="lazy">
     </a>
     <p class="studyo-bag">
       <a href="https://coldopen.tr/">coldopen.tr <span aria-hidden="true">↗</span></a>
