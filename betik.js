@@ -43,8 +43,10 @@
   /* 3 · kare canlanır: kapağın üstünde sessiz kısa film.
      Aynı anda tek film kaynağı bağlı kalır; her karede oynat/durdur düğmesi ve zaman kodu var. */
   var kareler = [].slice.call(document.querySelectorAll('.kare[data-film]'));
+  var vitrinler = kareler.filter(function (k) { return k.hasAttribute('data-vitrin'); });
   var etkin = null;
   var onizlemeDur = function () {}; /* açılış şeridindeki önizleme kurulunca dolar */
+  var onizlemeDene = function () {};
 
   function sureYaz(sn) {
     sn = Math.max(0, Math.floor(sn || 0));
@@ -126,8 +128,21 @@
     if (aday && aday !== calan) oynat(aday, false);
   }
 
+  /* masaüstü: vitrin filmleri (birçok işten hızlı kurgu) görününce kendiliğinden döner.
+     Fare başka bir karedeyse ya da film elle açılmışsa ona dokunmaz; tek kaynak kuralı aynen. */
+  function vitrinBaslat() {
+    if (dokunmatik || !kendiliginden()) return;
+    var calan = etkin && etkin._istek ? etkin : null;
+    if (calan && (calan._elle || calan._ustunde || calan._oran >= 0.75)) return;
+    var aday = null;
+    vitrinler.forEach(function (k) { if (!aday && k._oran >= 0.75 && !k._kapali) aday = k; });
+    if (aday && aday !== calan) oynat(aday, false);
+    else if (!calan) onizlemeDene();
+  }
+
   if (kareler.length) {
     kareler.forEach(function (kare) {
+      kare._vitrin = kare.hasAttribute('data-vitrin');
       var is = kare.closest('.is') || kare;
       var baslik = is.querySelector('h3');
       kare._ad = baslik ? baslik.textContent.trim() : 'film';
@@ -152,6 +167,7 @@
       });
       if (!dokunmatik) {
         is.addEventListener('pointerenter', function (e) {
+          if (e.pointerType !== 'touch') kare._ustunde = true;
           if (e.pointerType === 'touch' || kare._kapali || kare._istek || !kendiliginden()) return;
           clearTimeout(kare._bekle);
           kare._bekle = setTimeout(function () {
@@ -163,8 +179,11 @@
         });
         is.addEventListener('pointerleave', function () {
           clearTimeout(kare._bekle);
-          kare._kapali = false;
-          if (kare._istek && !kare._elle) durdur(kare);
+          kare._ustunde = false;
+          /* vitrin karesi görünür kaldıkça döner; elle kapatıldıysa yarısı kadrajdan çıkana dek kapalı */
+          if (!kare._vitrin) kare._kapali = false;
+          if (kare._istek && !kare._elle && !(kare._vitrin && kare._oran >= 0.5)) durdur(kare);
+          setTimeout(vitrinBaslat, 220);
         });
       }
     });
@@ -172,15 +191,20 @@
       var sahne = new IntersectionObserver(function (girdiler) {
         girdiler.forEach(function (g) { g.target._oran = g.isIntersecting ? g.intersectionRatio : 0; });
         if (dokunmatik) degerlendir();
-        else kareler.forEach(function (k) {
-          if (k._istek && (k._elle ? !k._oran : k._oran < 0.5)) durdur(k);
-        });
+        else {
+          kareler.forEach(function (k) {
+            if (k._vitrin && !(k._oran >= 0.5)) k._kapali = false; /* kadrajdan uzaklaşınca elle kapatma unutulur */
+            if (k._istek && (k._elle ? !k._oran : k._oran < 0.5)) durdur(k);
+          });
+          vitrinBaslat();
+        }
       }, { threshold: [0, 0.5, 0.75, 1] });
       kareler.forEach(function (k) { sahne.observe(k); });
     }
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) kareler.forEach(durdur);
       else if (dokunmatik) degerlendir();
+      else vitrinBaslat();
     });
     var tercih = function () { if (azHareket.matches) kareler.forEach(function (k) { if (!k._elle) durdur(k); }); };
     if (azHareket.addEventListener) azHareket.addEventListener('change', tercih);
@@ -210,6 +234,7 @@
     var onOynat = function () {
       if (onV || dokunmatik || !onGorunur || !kendiliginden()) return;
       if (etkin && etkin._istek) return;
+      if (esKare._kapali) return; /* asıl film elle durdurulduysa aynı film üstte de dönmez */
       if (!onKare.offsetWidth) return; /* dar ekranda kare gizli */
       var v = onV = document.createElement('video');
       v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
@@ -224,6 +249,7 @@
       var soz = v.play();
       if (soz && soz.catch) soz.catch(function () { if (onV === v) onizlemeDur(); });
     };
+    onizlemeDene = onOynat;
     if (gozcuVar && !dokunmatik) {
       new IntersectionObserver(function (g) {
         onGorunur = g[0].isIntersecting;

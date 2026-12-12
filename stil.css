@@ -209,6 +209,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .mercek{grid-column:1/-1;width:min(84%,46vh)}
   .acilis-kunye{padding-top:6px}
   .acilis-film-kare{display:none}
+  /* 12 Ara ölçüm: tek satırda yazı 244 px, sütun 152–204 px; logonun altına taşıyordu. Telefonda iki satıra iner. */
+  .acilis-film-tur{white-space:normal;text-wrap:balance}
   .acilis-studyo img{width:clamp(88px,27vw,112px)}
   .is--dar,.is--tek{grid-column:1/-1}
   .is--uclu:not(.is--tek) .kunye h3{min-height:2.5em}
