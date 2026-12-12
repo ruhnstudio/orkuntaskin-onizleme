@@ -168,6 +168,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .alan-ad{grid-column:1/span 4;position:sticky;top:calc(var(--ust-y) + 20px);display:flex;flex-direction:column;gap:10px;font-size:var(--t1);font-weight:500;letter-spacing:-.022em;line-height:1.15;padding-right:16px}
 .alan-no,.alan-sayi{font-family:var(--mono);font-size:var(--m);font-weight:400;letter-spacing:0;color:rgba(232,230,223,.62);font-variant-numeric:tabular-nums}
 .alan-sayi{order:3}
+.alan-baslik{display:block}
+/* alanın 3 saniyelik kesiti: başlıkla birlikte yapışık kalır, alan görününce sessiz döner */
+.alan-kesit{order:4;position:relative;display:block;width:min(100%,232px);aspect-ratio:4/5;margin-top:14px;overflow:hidden;border-radius:2px;background:var(--kahve)}
+.alan-kesit img,.alan-kesit video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.alan-kesit video{opacity:0;transition:opacity .5s var(--ease)}
+.alan-kesit.oynuyor video{opacity:1}
 .satirlar{grid-column:5/span 8}
 .satir{border-bottom:1px solid var(--cizgi-koyu);transition:opacity .35s var(--ease)}
 .satir:first-child{border-top:1px solid var(--cizgi-koyu)}
@@ -189,6 +195,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 /* satır altında açılan önizleme: dokunmatik ve klavye için asıl yol */
 .satir-panel{padding:0 0 24px}
+.satir-panel:not([hidden]){display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px clamp(20px,3vw,40px)}
+.panel-yan{flex:1 1 240px;min-width:0;max-width:54ch}
+.kunye-ozet{font-size:clamp(16px,.95rem + .25vw,19px);line-height:1.45;color:rgba(232,230,223,.88);text-wrap:pretty}
+.kunye-liste{display:grid;gap:10px;margin-top:16px}
+.kunye-ozet + .kunye-liste{margin-top:18px}
+.satir-kunye:first-child .kunye-liste:first-child{margin-top:0}
+.kunye-liste div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 16px;border-top:1px solid var(--cizgi-koyu);padding-top:10px}
+.kunye-liste dt{font-family:var(--mono);font-size:var(--m);color:rgba(232,230,223,.62)}
+.kunye-liste dd{font-size:var(--m);line-height:1.5;color:rgba(232,230,223,.84)}
+.panel-yan .panel-bag{margin-top:12px}
 .panel-kare{position:relative;overflow:hidden;border-radius:2px;background:var(--kahve);width:min(100%,300px);aspect-ratio:9/16}
 .panel-kare[data-bicim="genis"]{width:min(100%,560px);aspect-ratio:3/2}
 .panel-kare[data-bicim="yatay"]{width:min(100%,560px);aspect-ratio:16/9}
@@ -288,8 +304,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .hakkinda-metin{grid-column:7/span 6}
   .studyo-logo{grid-column:1/-1}
   .studyo-bag{grid-column:1/-1;justify-content:flex-start}
-  .alan-ad{grid-column:1/-1;position:static;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:0 0 20px}
-  .alan-sayi{order:0;margin-left:auto}
+  .alan-ad{grid-column:1/-1;position:static;display:grid;grid-template-columns:minmax(0,1fr) clamp(104px,30vw,184px);grid-template-rows:auto auto 1fr;gap:6px 18px;align-items:start;padding:0 0 20px}
+  .alan-no{grid-area:1/1}
+  .alan-baslik{grid-area:2/1}
+  .alan-sayi{grid-area:3/1;align-self:end}
+  .alan-kesit{grid-area:1/2/4/3;width:100%;margin:0}
   .satirlar{grid-column:1/-1}
   .kamu h3{grid-column:1/-1}
   .kamu p{grid-column:1/span 9}
@@ -343,7 +362,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .studyo-logo::before{content:"Cold Open"}
   [data-gel]{opacity:1 !important;transform:none !important}
   .is,.mercek{break-inside:avoid}
-  .katalog-mercek,.satir-panel,.satir-isaret{display:none !important}
+  .katalog-mercek,.satir-panel,.satir-isaret,.alan-kesit{display:none !important}
   .katalog{background:none;color:#000}
   .katalog *{color:#000 !important}
   .marka-izgara img{filter:invert(1);opacity:1}

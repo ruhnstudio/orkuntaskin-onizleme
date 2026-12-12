@@ -49,6 +49,7 @@
   var onizlemeDene = function () {};
   var katalogDur = function () {}; /* bütün işler kurulunca dolar */
   var katalogCalisiyor = function () { return false; };
+  var kesitDene = function () {}; /* alan kesitleri kurulunca dolar: başka film durunca kesit yeniden bakar */
 
   function sureYaz(sn) {
     sn = Math.max(0, Math.floor(sn || 0));
@@ -72,7 +73,7 @@
     kare._istek = false; kare._elle = false;
     clearTimeout(kare._bekle);
     kapak(kare);
-    if (etkin === kare) etkin = null;
+    if (etkin === kare) { etkin = null; kesitDene(); }
     if (!v) return;
     kare._film = null;
     v.pause();
@@ -275,13 +276,17 @@
     });
   }
 
-  /* 3c · bütün işler: afişi olan satır düğmeye dönüşür.
+  /* 3c · bütün işler: afişi ya da künyesi olan satır düğmeye dönüşür.
      Fareyle satırın üstüne gelince imlecin üstünde açık halka mercek belirir: önce afiş, sonra sessiz film.
-     Tıklama, klavye ve dokunuş satırın altında önizleme açar; aynı anda tek önizleme açık kalır.
-     Tek film kaynağı kuralı burada da geçerli: katalog filmi başlarken öbür filmler durur. */
+     Tıklama, klavye ve dokunuş satırın altında önizleme açar (film + kaynaklı künye); aynı anda tek önizleme açık kalır.
+     Her alanın başlığında 3 saniyelik kesit var: alan görününce sessiz döner, başka film varken durur.
+     Tek film kaynağı kuralı burada da geçerli: katalog filmi başlarken öbür filmler durur, kesit en son sıradadır. */
   var katalog = document.getElementById('butun-isler');
-  var medyali = katalog ? [].slice.call(katalog.querySelectorAll('.satir[data-afis]')) : [];
-  if (medyali.length) {
+  var medyali = katalog ? [].slice.call(katalog.querySelectorAll('.satir')).filter(function (li) {
+    return li.hasAttribute('data-afis') || !!li.querySelector('.satir-kunye');
+  }) : [];
+  var kesitler = katalog ? [].slice.call(katalog.querySelectorAll('.alan-kesit[data-film]')) : [];
+  if (medyali.length || kesitler.length) {
     var inceImlec = window.matchMedia('(hover: hover) and (pointer: fine)');
     var sessizFilm = function (kaynak) {
       var v = document.createElement('video');
@@ -298,7 +303,46 @@
         if (v.parentNode) v.parentNode.removeChild(v);
       }, 480);
     };
-    var oburleriDurdur = function () { onizlemeDur(); if (etkin) durdur(etkin); };
+    var oburleriDurdur = function () { onizlemeDur(); kesitDur(); if (etkin) durdur(etkin); };
+
+    /* alan kesiti: en çok görünen tek kesit döner; kaynak durunca bırakılır */
+    var kesitCalan = null, kesitZaman = 0;
+    var kesitDur = function () {
+      if (!kesitCalan) return;
+      var k = kesitCalan;
+      kesitCalan = null;
+      k.classList.remove('oynuyor');
+      if (k._v) { var v = k._v; k._v = null; birak(v); }
+    };
+    var kesitOynat = function (k) {
+      if (kesitCalan === k) return;
+      kesitDur();
+      onizlemeDur();
+      kesitCalan = k;
+      var v = k._v = sessizFilm(k.getAttribute('data-film'));
+      v.preload = 'auto';
+      v.addEventListener('playing', function () { if (k._v === v) k.classList.add('oynuyor'); });
+      v.addEventListener('error', function () { if (k._v === v) { k._hata = true; kesitDur(); } });
+      k.appendChild(v);
+      var soz = v.play();
+      if (soz && soz.catch) soz.catch(function () { if (k._v === v) { k._hata = true; kesitDur(); } });
+    };
+    var kesitSec = function () {
+      if (!kesitler.length) return;
+      if (!kendiliginden() || document.hidden || kmSatir || kmV || (etkin && etkin._istek) || (acikSatir && acikSatir._v)) { kesitDur(); return; }
+      var en = null;
+      kesitler.forEach(function (k) { if (!k._hata && (k._oran || 0) >= 0.6 && (!en || k._oran > en._oran)) en = k; });
+      if (en) kesitOynat(en);
+      else if (kesitCalan && !((kesitCalan._oran || 0) >= 0.3)) kesitDur();
+    };
+    kesitDene = function () { clearTimeout(kesitZaman); kesitZaman = setTimeout(kesitSec, 300); };
+    if (gozcuVar && kesitler.length) {
+      var kesitGozcu = new IntersectionObserver(function (girdiler) {
+        girdiler.forEach(function (g) { g.target._oran = g.isIntersecting ? g.intersectionRatio : 0; });
+        kesitSec();
+      }, { threshold: [0, 0.3, 0.6, 1] });
+      kesitler.forEach(function (k) { kesitGozcu.observe(k); });
+    }
 
     /* mercek */
     var km = null, kmIc = null, kmKare = null, kmImg = null, kmV = null, kmSatir = null;
@@ -336,6 +380,7 @@
       else if (!kmDongu) kmDongu = requestAnimationFrame(kmAdim);
       if (kmSatir === li) return;
       kmSatir = li;
+      kesitDur();
       kmFilmBirak();
       kmImg.src = li.getAttribute('data-afis');
       kmIc.classList.add('acik');
@@ -357,6 +402,7 @@
       kmSatir = null;
       kmFilmBirak();
       if (kmIc) kmIc.classList.remove('acik');
+      kesitDene();
     };
 
     /* satır altı önizleme */
@@ -405,6 +451,24 @@
       });
     }, { threshold: [0, 0.2, 0.5] }) : null;
     var panelKur = function (li) {
+      li._kurulu = true;
+      if (li.getAttribute('data-afis')) kareKur(li);
+      /* yan sütun: kaynaklı künye ve seçili işlerdeki karta bağ */
+      var yan = document.createElement('div');
+      yan.className = 'panel-yan';
+      var ky = li.querySelector('.satir-kunye');
+      if (ky) { ky.hidden = false; yan.appendChild(ky); }
+      var kart = li.getAttribute('data-kart');
+      if (kart && document.getElementById(kart)) {
+        var a = document.createElement('a');
+        a.className = 'panel-bag';
+        a.href = '#' + kart;
+        a.innerHTML = 'Seçili işlerde gör <span aria-hidden="true">↑</span>';
+        yan.appendChild(a);
+      }
+      if (yan.firstChild) li._panel.appendChild(yan);
+    };
+    var kareKur = function (li) {
       var kare = li._kare = document.createElement('div');
       kare.className = 'panel-kare';
       kare.setAttribute('data-bicim', li.getAttribute('data-bicim') || 'dikey');
@@ -427,14 +491,6 @@
         fdYaz(li, false);
       }
       li._panel.appendChild(kare);
-      var kart = li.getAttribute('data-kart');
-      if (kart && document.getElementById(kart)) {
-        var a = document.createElement('a');
-        a.className = 'panel-bag';
-        a.href = '#' + kart;
-        a.innerHTML = 'Seçili işlerde gör <span aria-hidden="true">↑</span>';
-        li._panel.appendChild(a);
-      }
       if (panelGozcu) panelGozcu.observe(kare);
     };
     var panelKapa = function (li) {
@@ -443,12 +499,13 @@
       li._dugme.setAttribute('aria-expanded', 'false');
       li.classList.remove('acik');
       if (acikSatir === li) acikSatir = null;
+      kesitDene();
     };
     var panelAc = function (li) {
       if (acikSatir && acikSatir !== li) panelKapa(acikSatir);
       acikSatir = li;
       kmGizle();
-      if (!li._kare) panelKur(li);
+      if (!li._kurulu) panelKur(li);
       li._panel.hidden = false;
       li._dugme.setAttribute('aria-expanded', 'true');
       li.classList.add('acik');
@@ -479,7 +536,7 @@
       li._dugme = d; li._panel = p;
       d.addEventListener('click', function () { if (p.hidden) panelAc(li); else panelKapa(li); });
       li.addEventListener('pointerenter', function (e) {
-        if (e.pointerType !== 'mouse' || !inceImlec.matches || !p.hidden) return;
+        if (e.pointerType !== 'mouse' || !inceImlec.matches || !p.hidden || !li.hasAttribute('data-afis')) return;
         kmGoster(li, e);
       });
       li.addEventListener('pointermove', function (e) {
@@ -494,12 +551,16 @@
       });
     });
 
-    katalogDur = function () { kmFilmBirak(); if (acikSatir) panelFilmBirak(acikSatir); };
+    katalogDur = function () { kmFilmBirak(); kesitDur(); if (acikSatir) panelFilmBirak(acikSatir); };
     katalogCalisiyor = function () { return !!kmV || !!(acikSatir && acikSatir._v); };
 
     /* afişler bölüm yaklaşınca önceden gelir; filmler yalnız istenince */
     var afisYukle = function () {
-      medyali.forEach(function (li) { var i = new Image(); i.decoding = 'async'; i.src = li.getAttribute('data-afis'); });
+      medyali.forEach(function (li) {
+        var f = li.getAttribute('data-afis');
+        if (!f) return;
+        var i = new Image(); i.decoding = 'async'; i.src = f;
+      });
     };
     if (gozcuVar) {
       var yaklas = new IntersectionObserver(function (g) {
@@ -509,8 +570,8 @@
       }, { rootMargin: '700px 0px' });
       yaklas.observe(katalog);
     } else afisYukle();
-    document.addEventListener('visibilitychange', function () { if (document.hidden) katalogDur(); });
-    if (azHareket.addEventListener) azHareket.addEventListener('change', function () { if (azHareket.matches) katalogDur(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) katalogDur(); else kesitDene(); });
+    if (azHareket.addEventListener) azHareket.addEventListener('change', function () { if (azHareket.matches) katalogDur(); else kesitDene(); });
   }
 
   /* 4 · e-posta kopyalama */
@@ -540,7 +601,7 @@
 
   /* 5 · halka mercek: portrenin üstünde gezen açık halka, içinden portre başka bir dille görünür.
      Fotoğrafın kendisi değişmez; katman bir kez çizilir, yalnız halkanın yeri oynar.
-     Dinlenmede yalnız küçük, ince halka kalır (boş kâğıtta); dolgu imleç ya da dokunuşla gelir.
+     Dinlenmede yalnız küçük, ince halka kalır (boş kağıtta); dolgu imleç ya da dokunuşla gelir.
      Kip: ?halka=tarama (varsayılan) | glif | nokta | yok */
   var mercek = document.getElementById('mercek');
   var foto = mercek && mercek.querySelector('img');
@@ -548,7 +609,7 @@
   if (['glif', 'nokta', 'tarama', 'yok'].indexOf(kip) < 0) kip = 'tarama';
   var kirpar = window.CSS && CSS.supports && (CSS.supports('clip-path', 'circle(4px at 4px 4px)') || CSS.supports('-webkit-clip-path', 'circle(4px at 4px 4px)'));
   if (foto && kip !== 'yok' && kirpar) {
-    var DINLENME = [0.15, 0.44], YUZ = [0.47, 0.23]; /* kareye oranla: omuz yanındaki boş kâğıt ve yüz */
+    var DINLENME = [0.15, 0.44], YUZ = [0.47, 0.23]; /* kareye oranla: omuz yanındaki boş kağıt ve yüz */
     var YAZI = 'ORKUNTAŞKIN·KREATİFDİREKTÖR·COLDOPEN·';
     var AGIRLIK = [200, 300, 400, 500, 650, 800];
     var w = 0, h = 0, r = 0, rc = 0, rh = 0, x = 0, y = 0, hx = 0, hy = 0, dongu = 0, icerde = false, donus = null, kuruldu = false;
@@ -654,7 +715,7 @@
       var ilk = !kuruldu;
       kuruldu = true;
       if (ilk && !azHareket.matches) {
-        /* açılış jesti: dolu mercek yüzde belirir, küçülüp boş kâğıttaki yerine süzülür */
+        /* açılış jesti: dolu mercek yüzde belirir, küçülüp boş kağıttaki yerine süzülür */
         rc = rh = r;
         mercek.classList.add('etkin');
         var b = sinir(w * YUZ[0], h * YUZ[1]);
