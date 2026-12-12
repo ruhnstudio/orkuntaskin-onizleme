@@ -65,6 +65,7 @@
     kare.classList.remove('oynuyor');
     dugmeYaz(kare, false);
     if (kare._tc) kare._tc.textContent = sureYaz(kare._sure);
+    if (kare._zaman) kare._zaman(-1);
   }
   /* durdurmak kaynağı da bırakır: kapak geri gelir, film öğesi geçiş bitince sökülür */
   function durdur(kare) {
@@ -93,7 +94,9 @@
       dugmeYaz(kare, true);
     });
     v.addEventListener('timeupdate', function () {
-      if (kare._film === v && kare._istek && kare._tc) kare._tc.textContent = sureYaz(v.currentTime);
+      if (kare._film !== v || !kare._istek) return;
+      if (kare._tc) kare._tc.textContent = sureYaz(v.currentTime);
+      if (kare._zaman && kare.classList.contains('oynuyor')) kare._zaman(v.currentTime);
     });
     ['pause', 'ended', 'error'].forEach(function (olay) {
       v.addEventListener(olay, function () { if (kare._film === v) kapak(kare); });
@@ -116,6 +119,80 @@
       if (kare._no !== no) return; /* eski isteğin sonucu yenisine karışmasın */
       durdur(kare);
     });
+  }
+
+  /* sahne makarası: filmdeki her işin başlangıç ve bitiş saniyesi listede (data-bas, data-son).
+     Film döndükçe o anki iş yanar, çubuğu dolar; işe ya da takvim gününe dokununca film o ana atlar. */
+  function atla(kare, bas) {
+    kare._kapali = false;
+    if (!kare._istek) oynat(kare, true);
+    else kare._elle = true;
+    var v = kare._film;
+    if (!v) return;
+    var git = function () { try { v.currentTime = bas + 0.02; } catch (e) { /* tarayıcı reddederse baştan oynar */ } };
+    if (v.readyState >= 1) git();
+    else v.addEventListener('loadedmetadata', git, { once: true });
+  }
+  function parcaKur(kare, is) {
+    var parcalar = [].slice.call(is.querySelectorAll('[data-bas]'));
+    if (!parcalar.length) return;
+    var ssc = is.classList.contains('sahne--ssc');
+    var etiket = null, gunYaz = null, adYaz = null, gunIlk = '', adIlk = '';
+    if (ssc) {
+      gunYaz = is.querySelector('.ssc-simdi-gun');
+      adYaz = is.querySelector('.ssc-simdi-ad');
+      if (gunYaz) gunIlk = gunYaz.textContent;
+      if (adYaz) adIlk = adYaz.textContent;
+    } else {
+      etiket = document.createElement('span');
+      etiket.className = 'kare-etiket'; etiket.setAttribute('aria-hidden', 'true');
+      kare.appendChild(etiket);
+    }
+    parcalar.forEach(function (p) {
+      p._bas = parseFloat(p.getAttribute('data-bas')) || 0;
+      p._son = parseFloat(p.getAttribute('data-son')) || p._bas + 1;
+      if (ssc) {
+        p._atolye = (p.getAttribute('data-atolye') || '').split('|').map(function (x) {
+          var y = x.split('~');
+          if (y.length < 2) return x;
+          return /^\d/.test(y[0]) ? y[0] + ' · ' + y[1] : y[1] + ' · ' + y[0];
+        });
+      } else {
+        var ad = p.querySelector('.parca-ad'), yer = p.querySelector('.parca-yer');
+        p._etiket = (ad ? ad.textContent : '') + (yer && yer.textContent ? ' · ' + yer.textContent : '');
+      }
+      p.addEventListener('click', function () {
+        atla(kare, p._bas);
+        kare._zaman(p._bas + 0.02);
+        /* telefonda bilet takvimin üstünde kalır; görünmüyorsa ona kayılır */
+        if (ssc) {
+          var r = kare.getBoundingClientRect();
+          var ust = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ust-y')) || 0;
+          if (r.top < ust || r.bottom > innerHeight) kare.scrollIntoView({ block: 'nearest', behavior: kendiliginden() ? 'smooth' : 'auto' });
+        }
+      });
+    });
+    var simdi = null, sira = -1;
+    kare._zaman = function (t) {
+      var yeni = null;
+      if (t >= 0) parcalar.forEach(function (p) { if (t >= p._bas && t < p._son) yeni = p; });
+      if (yeni !== simdi) {
+        if (simdi) { simdi.classList.remove('simdi'); simdi.style.setProperty('--ilerleme', '0'); }
+        if (yeni) yeni.classList.add('simdi');
+        simdi = yeni; sira = -1;
+        is.classList.toggle('calisiyor', !!yeni);
+        if (etiket) etiket.textContent = yeni ? yeni._etiket : '';
+        if (gunYaz) gunYaz.textContent = yeni ? yeni.getAttribute('data-gun') : gunIlk;
+        if (adYaz && !yeni) adYaz.textContent = adIlk;
+      }
+      if (!yeni) return;
+      var oran = Math.min(1, Math.max(0, (t - yeni._bas) / (yeni._son - yeni._bas)));
+      yeni.style.setProperty('--ilerleme', oran.toFixed(3));
+      if (adYaz && yeni._atolye) {
+        var i = Math.min(yeni._atolye.length - 1, Math.floor(oran * yeni._atolye.length));
+        if (i !== sira) { sira = i; adYaz.textContent = yeni._atolye[i]; }
+      }
+    };
   }
 
   /* dokunmatik: en çok görünen tek kare oynar */
@@ -164,6 +241,7 @@
         kare._tc = tc;
       }
       dugmeYaz(kare, false);
+      parcaKur(kare, is);
       d.addEventListener('click', function () {
         clearTimeout(kare._bekle);
         if (kare._istek) { durdur(kare); kare._kapali = true; }
@@ -248,7 +326,7 @@
       ['pause', 'ended', 'error'].forEach(function (olay) {
         v.addEventListener(olay, function () { if (onV === v) onKare.classList.remove('oynuyor'); });
       });
-      v.src = esKare.getAttribute('data-film');
+      v.src = esKare.getAttribute('data-onizleme') || esKare.getAttribute('data-film');
       onKare.appendChild(v);
       var soz = v.play();
       if (soz && soz.catch) soz.catch(function () { if (onV === v) onizlemeDur(); });
@@ -464,6 +542,17 @@
         a.className = 'panel-bag';
         a.href = '#' + kart;
         a.innerHTML = 'Seçili işlerde gör <span aria-hidden="true">↑</span>';
+        a.addEventListener('click', function (e) {
+          var h = document.getElementById(kart);
+          var sh = h && h.hasAttribute('data-bas') && h.closest('.sahne');
+          var hk = sh && sh.querySelector('.kare[data-film]');
+          if (!hk) return; /* sahnenin kendisine bağ: tarayıcı iner */
+          e.preventDefault();
+          /* telefonda liste filmin altında kalır; iş düğmesine inmek filmi kadrajdan çıkarırdı */
+          hk.scrollIntoView({ block: 'center', behavior: kendiliginden() ? 'smooth' : 'auto' });
+          try { h.focus({ preventScroll: true }); } catch (x) { h.focus(); }
+          setTimeout(function () { h.click(); }, kendiliginden() ? 700 : 60);
+        });
         yan.appendChild(a);
       }
       if (yan.firstChild) li._panel.appendChild(yan);
