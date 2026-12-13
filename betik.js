@@ -319,6 +319,15 @@
       yan.className = 'panel-yan';
       var ky = li.querySelector('.satir-kunye');
       if (ky) { ky.hidden = false; yan.appendChild(ky); }
+      /* o işin adıyla hazır mesaj: ilgi en yüksekken yazmak tek dokunuş */
+      var wa = document.getElementById('wa');
+      if (wa && li._ad) {
+        var yz = document.createElement('a');
+        yz.className = 'panel-yaz';
+        yz.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent('Merhaba Orkun, orkuntaskin.com’da ' + li._ad + ' işini gördüm. Benzer bir iş için yazıyorum.\nİş: \nŞehir: \nTarih: ');
+        yz.innerHTML = 'Benzer bir iş için yaz <span aria-hidden="true">↗</span>';
+        yan.appendChild(yz);
+      }
       if (yan.firstChild) li._panel.appendChild(yan);
     };
     var kareKur = function (li) {
@@ -436,6 +445,32 @@
     if (azHareket.addEventListener) azHareket.addEventListener('change', function () { if (azHareket.matches) katalogDur(); else kesitDene(); });
   }
 
+  /* 3b · kayan logo şeridi: hareket CSS'te; düğme durdurur, şerit ekranda değilken de durur */
+  var kayan = document.getElementById('marka-kayan');
+  var kayanDugme = document.getElementById('marka-dur');
+  if (kayan && kayanDugme) {
+    kayanDugme.hidden = false;
+    kayanDugme.addEventListener('click', function () {
+      var durdu = kayan.classList.toggle('durdu');
+      kayanDugme.setAttribute('aria-pressed', durdu ? 'true' : 'false');
+      kayanDugme.textContent = durdu ? 'Oynat' : 'Durdur';
+    });
+    if (gozcuVar) {
+      new IntersectionObserver(function (g) {
+        kayan.classList.toggle('disarida', !g[g.length - 1].isIntersecting);
+      }, { rootMargin: '120px 0px' }).observe(kayan);
+    }
+  }
+  /* şerit yaklaşınca bütün logolar yüklenir; yoksa yandan giren logo boş gelip sonradan beliriyor */
+  if (kayan && gozcuVar) {
+    var kayanYukle = new IntersectionObserver(function (g) {
+      if (!g[g.length - 1].isIntersecting) return;
+      kayanYukle.disconnect();
+      [].forEach.call(kayan.querySelectorAll('img'), function (i) { i.loading = 'eager'; });
+    }, { rootMargin: '900px 0px' });
+    kayanYukle.observe(kayan);
+  }
+
   /* 4 · e-posta kopyalama */
   var dugme = document.getElementById('kopyala');
   var durum = document.getElementById('kopyala-durum');
@@ -456,7 +491,7 @@
       mesgul = true;
       pano.writeText(eposta.textContent.trim()).then(
         function () { bildir('Kopyalandı', true); },
-        function () { bildir('Kopyalanamadı. Adresi seçip kopyalayabilirsin.', false); }
+        function () { bildir('Kopyalanamadı. Adresi seçip kopyalayabilirsiniz.', false); }
       );
     });
   }

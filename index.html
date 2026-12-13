@@ -86,7 +86,7 @@
   <nav class="ust-yol" aria-label="Sayfa içi">
     <a href="#isler">İşler</a>
     <a href="#hakkinda">Hakkında</a>
-    <a href="#iletisim">İletişim</a>
+    <a class="ust-yaz" href="#iletisim">İletişim</a>
   </nav>
 </header>
 
@@ -126,12 +126,63 @@
   <!-- İşler: sayfanın tek iş bölümü, koyu bant (13 Ara: açık renkli sahneler kalktı). Her satırın kaynağı LinkedIn metinleri (11 Ara), eski site (v2) ve bu sitenin kartları.
        Satırı olan her işin dosyası medya/dizin/ altında; filmsiz satır yalnız yazı. -->
   <section class="katalog" id="isler" aria-labelledby="katalog-baslik" tabindex="-1">
+    <!-- markalar: kayan şerit, siyah bandın ilk satırı (açılışın hemen altında görünür). Liste iki kez yazılır (ikincisi yalnız görsel); hareket yalnız CSS. Kaynaklar: orkuntaskin_v5_notlar/KUNYE_KAYNAK.md -->
+    <div class="markalar">
+      <div class="markalar-bas">
+        <h3>Birlikte çalıştığı markalar</h3>
+        <button type="button" class="marka-dur" id="marka-dur" aria-pressed="false" hidden>Durdur</button>
+      </div>
+      <div class="marka-kayan" id="marka-kayan">
+        <ul class="marka-serit">
+          <li><img src="medya/marka/sunset-vision-group.webp" width="400" height="180" alt="Sunset Vision Group" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/es-cubells.webp" width="400" height="180" alt="Es Cubells" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/ruins.webp" width="400" height="180" alt="Ruins" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/eti.webp" width="400" height="180" alt="ETİ" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/sunset-social-club.webp" width="400" height="180" alt="Sunset Social Club" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/danis.webp" width="400" height="180" alt="Danış" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/dough-and-beef.webp" width="400" height="180" alt="Dough &amp; Beef" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/aydin-kardesler.webp" width="400" height="180" alt="Aydın Kardeşler" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/remax-enbati.webp" width="400" height="180" alt="RE/MAX EnBatı" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/orvo.webp" width="400" height="180" alt="ORVO" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/meral-ceylan-akademi.webp" width="400" height="180" alt="Meral Ceylan Akademi" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/bca-concept.webp" width="400" height="180" alt="BCA Concept" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/mcrm.webp" width="400" height="180" alt="MCRM" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/dil-kultur-koleji.webp" width="400" height="180" alt="Dil Kültür Koleji" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/kent-incek.webp" width="400" height="180" alt="Kent İncek" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/renewer-insaat.webp" width="400" height="180" alt="Renewer İnşaat" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/elementa.webp" width="400" height="180" alt="Elementa" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/manzara.webp" width="400" height="180" alt="Manzara" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/fleur-bay.webp" width="400" height="180" alt="Fleur Bay" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/pirates-inn.webp" width="400" height="180" alt="Pirates Inn" loading="lazy" decoding="async"></li>
+        </ul>
+        <ul class="marka-serit" aria-hidden="true">
+          <li><img src="medya/marka/sunset-vision-group.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/es-cubells.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/ruins.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/eti.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/sunset-social-club.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/danis.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/dough-and-beef.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/aydin-kardesler.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/remax-enbati.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/orvo.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/meral-ceylan-akademi.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/bca-concept.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/mcrm.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/dil-kultur-koleji.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/kent-incek.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/renewer-insaat.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/elementa.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/manzara.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/fleur-bay.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+          <li><img src="medya/marka/pirates-inn.webp" width="400" height="180" alt="" loading="lazy" decoding="async"></li>
+        </ul>
+      </div>
+    </div>
+
     <header class="katalog-bas">
       <h2 id="katalog-baslik">İşler</h2>
       <p class="katalog-sayac">16 iş · 5 alan</p>
-      <p class="katalog-cumle" data-gel>
-        Bir <span>DJ gecesinden</span> <span>villa lansmanına</span>, bir <span>restoranın sitesinden</span> bir <span>okulun tanıtım serisine</span>.
-      </p>
     </header>
 
     <div class="alan" id="alan-01" data-gel>
@@ -177,7 +228,7 @@
           <div class="satir-ic"><span class="satir-ad">Danış Bodrum</span><span class="satir-is">Gastronomi filmi</span><span class="satir-yer">Bodrum</span></div>
         </li>
         <li class="satir" data-afis="medya/dizin/doughandbeef.webp" data-bicim="ekran">
-          <div class="satir-ic"><span class="satir-ad">Dough &amp; Beef</span><span class="satir-is">Web sitesi ve 36 içerik; tek çekim gününden 286 video, 1.013 fotoğraf</span><span class="satir-yer">Ankara · 2026</span></div>
+          <div class="satir-ic"><span class="satir-ad">Dough &amp; Beef</span><span class="satir-is">Web sitesi ve 36 içerik; tek çekim gününden 286 video</span><span class="satir-yer">Ankara · 2026</span></div>
           <div class="satir-kunye" hidden>
             <p class="kunye-ozet">Pizza ve burger restoranı için web sitesi ve sosyal içerik. Site 7 Aralık 2026'da yayına girdi; bütün malzeme tek çekim gününden çıktı.</p>
             <dl class="kunye-liste">
@@ -193,7 +244,7 @@
       <h3 class="alan-ad"><span class="alan-no" aria-hidden="true">03</span><span class="alan-baslik">Gayrimenkul</span><span class="alan-sayi">4 iş</span><span class="alan-kesit" data-film="medya/alan/03.mp4" aria-hidden="true"><img src="medya/alan/03.webp" alt="" width="480" height="600" loading="lazy" decoding="async"></span></h3>
       <ul class="satirlar">
         <li class="satir" data-afis="medya/grand-blanco-vitrin-540.webp" data-film="medya/grand-blanco-vitrin.mp4" data-bicim="dortbes">
-          <div class="satir-ic"><span class="satir-ad">Sunset Vision Group</span><span class="satir-is">Danışman tanıtım videoları, inşa ediliş filmleri, aylık veri kartı, emlak Reels ve havadan çekim</span><span class="satir-yer">Ankara · 2026</span></div>
+          <div class="satir-ic"><span class="satir-ad">Sunset Vision Group</span><span class="satir-is">Danışman tanıtım videoları, inşa ediliş filmleri, havadan çekim</span><span class="satir-yer">Ankara · 2026</span></div>
           <div class="satir-kunye" hidden>
             <p class="kunye-ozet">Craft Projeleri, Craft Bulvar, Craft Loft, Grand Blanco Villaları ve RADA Loft için görsel içerik.</p>
             <dl class="kunye-liste">
@@ -286,27 +337,7 @@
     <div class="kamu" data-gel>
       <h3>Kamu ve siyasi iletişim</h3>
       <p>Saha belgeseli çekimleri, miting LED ekran prodüksiyonu ve medya operasyonu.</p>
-      <a href="#iletisim">Seçki için yaz <span aria-hidden="true">↓</span></a>
-    </div>
-
-    <div class="markalar" data-gel>
-      <h3>Birlikte çalıştığı markalar</h3>
-      <ul class="marka-izgara">
-        <li><img src="medya/marka/ruins.webp" width="400" height="180" alt="Ruins" loading="lazy" decoding="async"></li>
-        <li><img src="medya/marka/es-cubells.webp" width="400" height="180" alt="Es Cubells" loading="lazy" decoding="async"></li>
-        <li><img src="medya/marka/danis.webp" width="400" height="180" alt="Danış" loading="lazy" decoding="async"></li>
-        <li><img src="medya/marka/eti.webp" width="400" height="180" alt="ETİ" loading="lazy" decoding="async"></li>
-        <li><img src="medya/marka/bca-concept.webp" width="400" height="180" alt="BCA Concept" loading="lazy" decoding="async"></li>
-        <li><img src="medya/marka/aydin-kardesler.webp" width="400" height="180" alt="Aydın Kardeşler" loading="lazy" decoding="async"></li>
-        <li><img src="medya/marka/remax-enbati.webp" width="400" height="180" alt="RE/MAX EnBatı" loading="lazy" decoding="async"></li>
-        <li><img src="medya/marka/mcrm.webp" width="400" height="180" alt="MCRM" loading="lazy" decoding="async"></li>
-        <li><img src="medya/marka/kent-incek.webp" width="400" height="180" alt="Kent İncek" loading="lazy" decoding="async"></li>
-        <li><img src="medya/marka/renewer-insaat.webp" width="400" height="180" alt="Renewer İnşaat" loading="lazy" decoding="async"></li>
-        <li><img src="medya/marka/elementa.webp" width="400" height="180" alt="Elementa" loading="lazy" decoding="async"></li>
-        <li><img src="medya/marka/manzara.webp" width="400" height="180" alt="Manzara" loading="lazy" decoding="async"></li>
-        <li><img src="medya/marka/fleur-bay.webp" width="400" height="180" alt="Fleur Bay" loading="lazy" decoding="async"></li>
-        <li><img src="medya/marka/pirates-inn.webp" width="400" height="180" alt="Pirates Inn" loading="lazy" decoding="async"></li>
-      </ul>
+      <a href="https://wa.me/905446101340?text=Merhaba%20Orkun%2C%20kamu%20ve%20siyasi%20ileti%C5%9Fim%20i%C5%9Fleri%20se%C3%A7kisini%20g%C3%B6rmek%20istiyorum.">Seçki için yaz <span aria-hidden="true">↗</span></a>
     </div>
   </section>
 
@@ -349,14 +380,14 @@
     <h2 id="iletisim-baslik">İletişim</h2>
     <p class="iletisim-cagri">Bir iş için yazın: ne çekilecek, nerede, hangi tarihte. Üç satır yeter.</p>
     <p class="eposta">
-      <a href="mailto:hello@orkuntaskin.com" id="eposta">hello@<wbr>orkuntaskin.com</a>
+      <a href="mailto:hello@orkuntaskin.com?subject=Yeni%20i%C5%9F&amp;body=%C4%B0%C5%9F%3A%20%0A%C5%9Eehir%3A%20%0ATarih%3A%20" id="eposta">hello@<wbr>orkuntaskin.com</a>
       <button type="button" class="kopyala" id="kopyala" aria-label="E-posta adresini kopyala" hidden>Kopyala</button>
       <span class="kopyala-durum" id="kopyala-durum" role="status"></span>
     </p>
-    <ul class="kanal">
-      <li><a href="https://wa.me/905446101340?text=Merhaba%20Orkun%2C%20orkuntaskin.com%E2%80%99dan%20yaz%C4%B1yorum.%0A%C4%B0%C5%9F%3A%20%0A%C5%9Eehir%3A%20%0ATarih%3A%20">WhatsApp <span aria-hidden="true">↗</span></a></li>
-      <li><a href="https://www.linkedin.com/in/orkuntaskin" rel="me">LinkedIn <span aria-hidden="true">↗</span></a></li>
-      <li><a href="tel:+905446101340">+90 544 610 13 40</a></li>
+    <ul class="yollar">
+      <li><a class="yol yol-ana" id="wa" href="https://wa.me/905446101340?text=Merhaba%20Orkun%2C%20orkuntaskin.com%E2%80%99dan%20yaz%C4%B1yorum.%0A%C4%B0%C5%9F%3A%20%0A%C5%9Eehir%3A%20%0ATarih%3A%20">WhatsApp’tan yaz <span aria-hidden="true">↗</span></a></li>
+      <li><a class="yol" href="tel:+905446101340"><span class="yol-et">Ara</span> +90 544 610 13 40</a></li>
+      <li><a class="yol" href="https://www.linkedin.com/in/orkuntaskin" rel="me">LinkedIn <span aria-hidden="true">↗</span></a></li>
     </ul>
   </section>
 
