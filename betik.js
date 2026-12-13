@@ -452,8 +452,8 @@
     kayanDugme.hidden = false;
     kayanDugme.addEventListener('click', function () {
       var durdu = kayan.classList.toggle('durdu');
-      kayanDugme.setAttribute('aria-pressed', durdu ? 'true' : 'false');
       kayanDugme.textContent = durdu ? 'Oynat' : 'Durdur';
+      kayanDugme.setAttribute('aria-label', durdu ? 'Marka şeridini oynat' : 'Marka şeridini durdur');
     });
     if (gozcuVar) {
       new IntersectionObserver(function (g) {
