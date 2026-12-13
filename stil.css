@@ -408,6 +408,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .vaka-ana + .vaka-bolum + .vaka-izgara,.vaka-bolum + .vaka-izgara{margin-top:clamp(48px,7vw,112px)}
 .vaka-izgara.iki{grid-template-columns:minmax(0,5fr) minmax(0,4fr);max-width:960px}
 .vaka-izgara.dort{grid-template-columns:repeat(4,minmax(0,1fr))}
+.vaka-izgara.uc{grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,4fr);max-width:1180px}
+.vaka-bolum.genis h2,.vaka-bolum .vaka-izgara{grid-column:1/-1}
+.vaka-bolum.genis h2{padding:14px 0 0;border-top:1px solid var(--cizgi-koyu)}
 .vaka-izgara.dort .genis{grid-column:span 2}
 .vaka-not{margin-top:clamp(20px,2.4vw,32px);max-width:60ch;font-family:var(--mono);font-size:var(--m);line-height:1.5;color:rgba(232,230,223,.62)}
 .vaka-son{margin-top:clamp(48px,7vw,104px);padding-top:clamp(24px,3vw,40px);border-top:1px solid var(--cizgi-koyu);display:flex;flex-wrap:wrap;gap:10px 12px;font-family:var(--mono);font-size:var(--m)}
@@ -418,6 +421,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 }
 @media (max-width:639.98px){
   .vaka-izgara.dort{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vaka-izgara.uc{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vaka-izgara.uc > :first-child{grid-column:1/-1}
   .vaka-son{flex-direction:column}
   .vaka-son .yol{width:100%;min-height:52px}
 }
