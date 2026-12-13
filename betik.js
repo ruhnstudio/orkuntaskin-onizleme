@@ -82,9 +82,9 @@
   var katalogCalisiyor = function () { return false; };
   var satirGoster = null; /* işler bölümü kurulunca dolar: kimliği verilen satıra iner ve satırı açar */
 
-  /* 3b · açılış şeridi: Es Cubells önizlemesi. Masaüstünde küçük karede sessiz döner;
+  /* 3b · açılış şeridi: Es Cubells önizlemesi. Karede sessiz döner (13 Ara: telefonda da);
      tıklayınca sayfa işler bölümündeki satıra iner, satır açılır (film + künye).
-     Dokunmatikte kare yalnız fotoğraf kalır. Aynı anda tek film kaynağı kuralı burada da geçerli. */
+     Veri tasarrufu ya da az hareket açıksa kare fotoğraf kalır. Aynı anda tek film kaynağı kuralı burada da geçerli. */
   var onFilm = document.getElementById('acilis-film');
   var onKare = onFilm && onFilm.querySelector('.acilis-film-kare');
   var onKaynak = onFilm && onFilm.getAttribute('data-onizleme');
@@ -102,8 +102,8 @@
       }, 540);
     };
     var onOynat = function () {
-      if (onV || dokunmatik || !onGorunur || !kendiliginden() || katalogCalisiyor()) return;
-      if (!onKare.offsetWidth) return; /* dar ekranda kare gizli */
+      if (onV || !onGorunur || !kendiliginden() || katalogCalisiyor()) return;
+      if (!onKare.offsetWidth) return;
       var v = onV = document.createElement('video');
       v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
       v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
@@ -117,7 +117,7 @@
       var soz = v.play();
       if (soz && soz.catch) soz.catch(function () { if (onV === v) onizlemeDur(); });
     };
-    if (gozcuVar && !dokunmatik) {
+    if (gozcuVar) {
       new IntersectionObserver(function (g) {
         onGorunur = g[0].isIntersecting;
         if (onGorunur) onOynat(); else onizlemeDur();
