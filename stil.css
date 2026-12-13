@@ -302,6 +302,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sahne{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:28px var(--oluk);align-items:center;border-top:1px solid var(--cizgi);padding-top:16px}
 .sahne-yazi{grid-column:1/span 6;grid-row:1;display:flex;flex-direction:column;min-width:0}
 .sahne > .kare{grid-column:8/span 5;grid-row:1;aspect-ratio:4/5}
+/* dar ekranda betik kareyi sahne-yazi içine taşır (klavye sırası); oran orada da korunur */
+.sahne-yazi > .kare{aspect-ratio:4/5}
 .sahne--ters .sahne-yazi{grid-column:7/span 6}
 .sahne--ters > .kare{grid-column:1/span 5}
 .sahne-ust{font-family:var(--mono);font-size:var(--m);color:var(--soluk);font-variant-numeric:tabular-nums}
@@ -467,7 +469,7 @@ button.gun:focus-visible{outline:none;box-shadow:0 0 0 2px var(--kagit),0 0 0 4p
   .sahne-baslik{order:2}
   .sahne-aciklama{order:3}
   .sahne-sayi{order:4}
-  .sahne > .kare{order:5;margin-top:28px;width:100%;max-width:520px}
+  .sahne > .kare,.sahne-yazi > .kare{order:5;margin-top:28px;width:100%;max-width:520px}
   .ssc-telefon{order:5;position:static;margin-top:28px;align-self:center;width:min(58vw,240px)}
   .takvim{order:6;margin-top:24px}
   .makara-liste{order:7}

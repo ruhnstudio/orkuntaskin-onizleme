@@ -894,4 +894,24 @@
     if (foto.complete && foto.naturalWidth) kur();
     else foto.addEventListener('load', kur, { once: true });
   }
+
+  /* 9 · dar ekranda klavye sırası: film karesi görselde listenin üstünde duruyor (CSS order).
+     Tab da aynı sırayı izlesin diye kare, kodda da takvimin ya da iş listesinin önüne taşınır;
+     geniş ekranda eski yerine döner. Görünüm değişmez (sahne-yazi dar ekranda display:contents). */
+  var dar = window.matchMedia('(max-width: 899.98px)');
+  var sahneSira = [].slice.call(document.querySelectorAll('.sahne')).map(function (s) {
+    var yazi = s.querySelector('.sahne-yazi');
+    var film = s.querySelector(':scope > .ssc-telefon, :scope > .kare');
+    var once = yazi && yazi.querySelector(':scope > .takvim, :scope > .makara-liste');
+    return film && once ? { sahne: s, yazi: yazi, film: film, once: once } : null;
+  }).filter(Boolean);
+  var siraKur = function () {
+    sahneSira.forEach(function (o) {
+      var icerde = o.film.parentNode === o.yazi;
+      if (dar.matches && !icerde) o.yazi.insertBefore(o.film, o.once);
+      else if (!dar.matches && icerde) o.sahne.appendChild(o.film);
+    });
+  };
+  siraKur();
+  if (dar.addEventListener) dar.addEventListener('change', siraKur);
 })();
