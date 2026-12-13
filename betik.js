@@ -2,7 +2,19 @@
 (function () {
   'use strict';
   var kok = document.documentElement;
-  var azHareket = window.matchMedia('(prefers-reduced-motion: reduce)');
+  /* hareket tercihi: işletim sistemindeki "hareketi azalt" ya da üst çubuktaki durdur düğmesi.
+     Bütün bölümler yalnız bu nesneyi okur; düğme basılınca hepsi azaltılmış hareketteki gibi davranır (WCAG 2.2.2). */
+  var ortamHareket = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var elleDurdu = false;
+  try { elleDurdu = sessionStorage.getItem('hareket') === 'durdu'; } catch (e) { /* depolama kapalıysa her açılışta oynar */ }
+  var hareketDinleyici = [];
+  var azHareket = {
+    get matches() { return elleDurdu || ortamHareket.matches; },
+    addEventListener: function (tur, fn) {
+      hareketDinleyici.push(fn);
+      if (ortamHareket.addEventListener) ortamHareket.addEventListener(tur, fn);
+    }
+  };
   var dokunmatik = window.matchMedia('(hover: none)').matches;
   var gozcuVar = 'IntersectionObserver' in window;
 
@@ -20,6 +32,29 @@
     new IntersectionObserver(function (g) {
       ust.classList.toggle('kaydi', !g[0].isIntersecting);
     }, { rootMargin: '-64px 0px 0px 0px' }).observe(acilis);
+  }
+
+  /* 1b · durdur düğmesi: filmler ve dönen halka tek dokunuşla durur; tercih sekme kapanana dek kalır.
+     Sistemde "hareketi azalt" açıksa zaten hiçbir şey kendiliğinden dönmez, düğme eklenmez. */
+  var yol = document.querySelector('.ust-yol');
+  if (yol && !ortamHareket.matches) {
+    var hd = document.createElement('button');
+    hd.type = 'button'; hd.className = 'ust-hareket';
+    hd.setAttribute('aria-label', 'Filmleri ve hareketi durdur');
+    var hdYaz = function () {
+      hd.setAttribute('aria-pressed', elleDurdu ? 'true' : 'false');
+      hd.title = elleDurdu ? 'Filmler durdu; yeniden oynatmak için dokunun' : 'Filmleri ve hareketi durdur';
+      kok.classList.toggle('hareket-durdu', elleDurdu);
+    };
+    hdYaz();
+    hd.addEventListener('click', function () {
+      elleDurdu = !elleDurdu;
+      try { if (elleDurdu) sessionStorage.setItem('hareket', 'durdu'); else sessionStorage.removeItem('hareket'); } catch (e) { /* yalnız bu sayfada geçerli kalır */ }
+      hdYaz();
+      hareketDinleyici.forEach(function (fn) { fn(); });
+      if (elleDurdu) [].forEach.call(document.querySelectorAll('video'), function (v) { v.pause(); });
+    });
+    yol.appendChild(hd);
   }
 
   /* 2 · giriş hareketi: yalnız açılışın altındaki bloklar */
@@ -288,7 +323,12 @@
       else if (dokunmatik) degerlendir();
       else vitrinBaslat();
     });
-    var tercih = function () { if (azHareket.matches) kareler.forEach(function (k) { if (!k._elle) durdur(k); }); };
+    var tercih = function () {
+      /* durdur düğmesi elle açılmış filmi de durdurur; sistem tercihi yalnız kendiliğinden dönenleri */
+      if (azHareket.matches) kareler.forEach(function (k) { if (!k._elle || elleDurdu) durdur(k); });
+      else if (dokunmatik) degerlendir();
+      else vitrinBaslat();
+    };
     if (azHareket.addEventListener) azHareket.addEventListener('change', tercih);
   }
 
