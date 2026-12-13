@@ -112,7 +112,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .acilis-film-ad{align-self:flex-start;font-family:var(--govde);font-size:var(--g);font-weight:540;letter-spacing:-.012em;
   background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .45s var(--ease);padding-bottom:1px}
 .acilis-film-tur{color:var(--soluk);white-space:nowrap}
-.tur-kisa{display:none}
+/* 14 Ara: etiket filmi izliyor, en uzun ad "Aydın Kardeşler"; sütuna sığmazsa logonun üstüne binmez, kırpılır */
+.acilis-film-ad{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acilis-film:hover .acilis-film-ad{background-size:100% 1px}
 .acilis-film:hover .acilis-film-kare img{transform:scale(1.04)}
 .acilis-studyo{display:inline-flex;align-items:center;gap:8px;min-height:44px;flex:none;color:var(--soluk);transition:opacity .3s}
@@ -194,6 +195,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .kunye-liste div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 16px;border-top:1px solid var(--cizgi-koyu);padding-top:10px}
 .kunye-liste dt{font-family:var(--mono);font-size:var(--m);color:rgba(232,230,223,.62)}
 .kunye-liste dd{font-size:var(--m);line-height:1.5;color:rgba(232,230,223,.84)}
+.kunye-liste dd a{background:linear-gradient(rgba(232,230,223,.5),rgba(232,230,223,.5)) 0 100%/100% 1px no-repeat;padding-bottom:2px}
+.kunye-liste dd a:hover{color:var(--buz)}
 .panel-kare{position:relative;overflow:hidden;border-radius:2px;background:var(--kahve);width:min(100%,300px);aspect-ratio:9/16}
 .panel-kare[data-bicim="genis"]{width:min(100%,560px);aspect-ratio:3/2}
 .panel-kare[data-bicim="yatay"]{width:min(100%,560px);aspect-ratio:16/9}
@@ -317,8 +320,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .mercek{grid-column:1/-1;grid-row:auto;width:min(84%,46vh)}
   .acilis-kunye{padding-top:6px}
   .acilis-film-kare{width:clamp(64px,21vw,96px)}
-  .tur-uzun{display:none}
-  .tur-kisa{display:inline}
   .ust-yaz-uzun{display:none}
   .ust-yaz-kisa{display:inline}
   /* 12 Ara ölçüm: tek satırda yazı 244 px, sütun 152–204 px; logonun altına taşıyordu. Telefonda iki satıra iner. */
@@ -427,3 +428,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .vaka-son .yol{width:100%;min-height:52px}
 }
 @media print{.vaka-kare video{display:none !important}.vaka-govde{background:none;color:#000}}
+/* 14 Ara ölçüm: en uzun ad 320 px'te 27, 360 px'te 28 px taşıyordu; bant daralır, ad kırpılmaz */
+@media (max-width:419px){.acilis-kunye{column-gap:12px}.acilis-film{gap:10px}.acilis-film-kare{width:clamp(60px,19vw,84px)}.acilis-film-ad{font-size:15px}.acilis-studyo img{width:clamp(80px,25vw,104px)}}
+@media (max-width:339px){.acilis-film{gap:8px}.acilis-film-kare{width:58px}.acilis-film-ad{font-size:14px}}

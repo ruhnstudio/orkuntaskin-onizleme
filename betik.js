@@ -82,20 +82,33 @@
   var katalogCalisiyor = function () { return false; };
   var satirGoster = null; /* işler bölümü kurulunca dolar: kimliği verilen satıra iner ve satırı açar */
 
-  /* 3b · açılış şeridi: Es Cubells önizlemesi. Karede sessiz döner (13 Ara: telefonda da);
-     tıklayınca sayfa işler bölümündeki satıra iner, satır açılır (film + künye).
+  /* 3b · açılış şeridi: karma önizleme (14 Ara, kurucu: "tek bir iş yapmış gibi gözükmesin");
+     Es Cubells ile açılır, öteki işlerle sürer. Karede sessiz döner (13 Ara: telefonda da);
+     tıklayınca sayfa işler bölümüne iner; bağlantı bir satırı gösteriyorsa o satır açılır.
+     Etiket filmi izler: data-bolumler "saniye|ad|tür" sırasıyla o an ekrandaki işi yazar; film durunca ilk işe döner.
      Veri tasarrufu ya da az hareket açıksa kare fotoğraf kalır. Aynı anda tek film kaynağı kuralı burada da geçerli. */
   var onFilm = document.getElementById('acilis-film');
   var onKare = onFilm && onFilm.querySelector('.acilis-film-kare');
   var onKaynak = onFilm && onFilm.getAttribute('data-onizleme');
   if (onKare && onKaynak) {
     var onV = null, onGorunur = false;
+    var onBolum = (onFilm.getAttribute('data-bolumler') || '').split(';').map(function (s) {
+      var p = s.split('|'); return { t: parseFloat(p[0]), ad: p[1], tur: p[2] };
+    }).filter(function (b) { return b.ad && b.tur && !isNaN(b.t); });
+    var onAd = onFilm.querySelector('.acilis-film-ad'), onTur = onFilm.querySelector('.tur-ad'), onSimdi = 0;
+    var onEtiket = function (t) {
+      var i = 0;
+      for (var k = 0; k < onBolum.length; k++) if (t >= onBolum[k].t) i = k;
+      if (i === onSimdi || !onAd || !onTur || !onBolum.length) return;
+      onSimdi = i; onAd.textContent = onBolum[i].ad; onTur.textContent = onBolum[i].tur;
+    };
     onizlemeDur = function () {
       if (!onV) return;
       var v = onV;
       onV = null;
       onKare.classList.remove('oynuyor');
       v.pause();
+      onEtiket(0);
       setTimeout(function () {
         v.removeAttribute('src'); v.load();
         if (v.parentNode) v.parentNode.removeChild(v);
@@ -112,6 +125,8 @@
       ['pause', 'ended', 'error'].forEach(function (olay) {
         v.addEventListener(olay, function () { if (onV === v) onKare.classList.remove('oynuyor'); });
       });
+      var say = function () { if (onV !== v) return; onEtiket(v.currentTime); requestAnimationFrame(say); };
+      v.addEventListener('playing', say, { once: true });
       v.src = onKaynak;
       onKare.appendChild(v);
       var soz = v.play();
