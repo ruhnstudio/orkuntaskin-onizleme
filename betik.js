@@ -107,7 +107,8 @@
     var v = kare._film;
     kare._no = (kare._no || 0) + 1;
     kare._istek = false; kare._elle = false;
-    clearTimeout(kare._bekle);
+    kare._tut = false; kare._durak = null;
+    clearTimeout(kare._bekle); clearTimeout(kare._tutSaat);
     kapak(kare);
     if (etkin === kare) { etkin = null; kesitDene(); }
     if (!v) return;
@@ -132,9 +133,11 @@
       if (kare._film !== v || !kare._istek) return;
       if (kare._tc) kare._tc.textContent = sureYaz(v.currentTime);
       if (kare._zaman && kare.classList.contains('oynuyor')) kare._zaman(v.currentTime);
+      var d = kare._durak;
+      if (d && d.length && !kare._tut && v.currentTime >= d[0] - 0.3 && v.currentTime < d[0] + 0.5) tut(kare, d.shift());
     });
     ['pause', 'ended', 'error'].forEach(function (olay) {
-      v.addEventListener(olay, function () { if (kare._film === v) kapak(kare); });
+      v.addEventListener(olay, function () { if (kare._film === v && !(olay === 'pause' && kare._tut)) kapak(kare); });
     });
     v.src = kare.getAttribute('data-film');
     kare.insertBefore(v, kare._dugme || null);
@@ -156,14 +159,37 @@
     });
   }
 
+  /* takvimde elle seçilen gün: film her biletin sonunda (geçişten 0,15 sn önce) durur, bilet okunur.
+     İki atölyeli günde ilk bilette 2,6 sn bekler, ikincide kalır. Film düğmesi ya da başka gün akışı sürdürür. */
+  function tut(kare, an) {
+    var v = kare._film;
+    if (!v) return;
+    kare._tut = true;
+    v.pause();
+    try { v.currentTime = an; } catch (e) { /* olduğu karede kalır */ }
+    dugmeYaz(kare, false);
+    clearTimeout(kare._tutSaat);
+    if (kare._durak && kare._durak.length) kare._tutSaat = setTimeout(function () { surdur(kare); }, 2600);
+  }
+  function surdur(kare) {
+    var v = kare._film;
+    clearTimeout(kare._tutSaat);
+    if (!v || !kare._tut) return;
+    kare._tut = false;
+    var soz = v.play();
+    if (soz && soz.catch) soz.catch(function () { if (kare._film === v) kapak(kare); });
+  }
+
   /* sahne makarası: filmdeki her işin başlangıç ve bitiş saniyesi listede (data-bas, data-son).
      Film döndükçe o anki iş yanar, çubuğu dolar; işe ya da takvim gününe dokununca film o ana atlar. */
   function atla(kare, bas) {
     kare._kapali = false;
+    kare._tut = false; kare._durak = null; clearTimeout(kare._tutSaat);
     if (!kare._istek) oynat(kare, true);
     else kare._elle = true;
     var v = kare._film;
     if (!v) return;
+    if (v.paused) { var soz = v.play(); if (soz && soz.catch) soz.catch(function () { /* tarayıcı reddederse kapak kalır */ }); }
     var git = function () { try { v.currentTime = bas + 0.02; } catch (e) { /* tarayıcı reddederse baştan oynar */ } };
     if (v.readyState >= 1) git();
     else v.addEventListener('loadedmetadata', git, { once: true });
@@ -199,11 +225,19 @@
       p.addEventListener('click', function () {
         atla(kare, p._bas);
         kare._zaman(p._bas + 0.02);
-        /* telefonda bilet takvimin üstünde kalır; görünmüyorsa ona kayılır */
         if (ssc) {
-          var r = kare.getBoundingClientRect();
-          var ust = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ust-y')) || 0;
-          if (r.top < ust || r.bottom > innerHeight) kare.scrollIntoView({ block: 'nearest', behavior: kendiliginden() ? 'smooth' : 'auto' });
+          var n = Math.max(1, p._atolye.length), boy = (p._son - p._bas) / n, d = [];
+          for (var i = 1; i <= n; i++) d.push(p._bas + i * boy - 0.15);
+          kare._durak = d;
+        }
+        /* bilet tam görünmeli; makara filminin yarısı görünmüyorsa (telefonda liste filmin altında) ona kayılır.
+           Kayarken dokunmatik kural filmi "yarısı görünmüyor" diye kapatmasın: 1,5 sn pay */
+        var r = kare.getBoundingClientRect();
+        var ust = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ust-y')) || 0;
+        var gorunen = Math.min(r.bottom, innerHeight) - Math.max(r.top, ust);
+        if (ssc ? (r.top < ust || r.bottom > innerHeight) : gorunen < r.height * 0.5) {
+          kare._kayis = Date.now();
+          kare.scrollIntoView({ block: 'nearest', behavior: kendiliginden() ? 'smooth' : 'auto' });
         }
       });
     });
@@ -234,7 +268,7 @@
   function degerlendir() {
     kareler.forEach(function (k) {
       if (!k._oran) k._kapali = false;
-      if (k._istek && !(k._oran >= 0.5)) durdur(k);
+      if (k._istek && !(k._oran >= 0.5) && !(k._kayis && Date.now() - k._kayis < 1500)) durdur(k);
     });
     if (!kendiliginden() || katalogCalisiyor()) return;
     var calan = etkin && etkin._istek ? etkin : null;
@@ -279,6 +313,7 @@
       parcaKur(kare, is);
       d.addEventListener('click', function () {
         clearTimeout(kare._bekle);
+        if (kare._tut) { kare._durak = null; surdur(kare); return; }
         if (kare._istek) { durdur(kare); kare._kapali = true; }
         else { kare._kapali = false; oynat(kare, true); }
       });
