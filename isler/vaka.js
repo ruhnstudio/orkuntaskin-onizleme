@@ -44,7 +44,7 @@
   document.addEventListener('visibilitychange', hepsi);
   if (azHareket.addEventListener) azHareket.addEventListener('change', hepsi);
 
-  var yol = document.querySelector('.ust-yol');
+  var yol = document.querySelector('.ust');
   if (yol) {
     var hd = document.createElement('button');
     hd.type = 'button'; hd.className = 'ust-hareket';
@@ -56,6 +56,6 @@
       hd.setAttribute('aria-label', durdu ? 'Filmleri oynat' : 'Filmleri durdur');
       hepsi();
     });
-    yol.parentNode.appendChild(hd);
+    yol.appendChild(hd);
   }
 })();

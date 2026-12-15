@@ -1,0 +1,89 @@
+/* orkuntaskin.com · v6 · ana sayfa. Sade kişisel adres: ad, tek satır, canlı çizim, bağlantılar, kısa hakkında.
+   Yazı ve renk Cold Open ile ortak; zemin kağıdın yumuşak tonu. İşler ve iş sayfaları stil.css kullanır. */
+@font-face{font-family:"Geist";src:url("font/geist.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url("font/geist-mono.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Yedek";src:local("Arial"),local("ArialMT");font-weight:100 900;size-adjust:103.23%;ascent-override:97.36%;descent-override:28.58%;line-gap-override:0%}
+@font-face{font-family:"Geist Mono Yedek";src:local("Menlo"),local("Menlo-Regular");font-weight:100 900;size-adjust:99.66%;ascent-override:100.84%;descent-override:29.6%;line-gap-override:0%}
+:root{
+  --zemin:#EFEDE7; --yazi:#26211D; --petrol:#256560;
+  --soluk:rgba(38,33,29,.66);
+  --cizgi:rgba(38,33,29,.12);
+  --govde:"Geist","Geist Yedek",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono","Geist Mono Yedek",ui-monospace,Menlo,monospace;
+  --ease:cubic-bezier(.22,.8,.2,1);
+  --kenar:24px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--zemin);color:var(--yazi);font-family:var(--govde);font-size:17px;line-height:1.65;font-weight:400;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,p,ul,figure{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--yazi);color:var(--zemin)}
+:focus-visible{outline:2px solid var(--petrol);outline-offset:4px;border-radius:2px}
+
+.sayfa{
+  max-width:1296px;margin:0 auto;
+  padding:40px var(--kenar) calc(40px + env(safe-area-inset-bottom));
+  display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"bas" "kap" "yol" "hak" "alt";
+}
+.bas{grid-area:bas}
+.ad{font-size:clamp(34px,1.4rem + 3vw,64px);font-weight:440;line-height:1.1;letter-spacing:-.02em}
+.kimlik{margin-top:12px;color:var(--soluk)}
+
+/* canlı öğe */
+.kap{grid-area:kap;margin-top:32px}
+.kap-dugme{display:block;width:100%}
+.kap-ciz{width:100%;height:auto;fill:none;stroke:var(--yazi);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.kap-ciz *{vector-effect:non-scaling-stroke}
+.kap-ciz .soluk{stroke-opacity:.34}
+.kap-ciz .ince{stroke-opacity:.14}
+.kap-ciz .cubuk{stroke-width:2}
+.kap-ciz .nokta{fill:var(--petrol);stroke:none}
+.kap-ad{margin-top:12px;text-align:center;font-family:var(--mono);font-size:13px;line-height:1.4;color:var(--soluk);min-height:1.4em;transition:opacity .35s ease}
+.kap-ad.gecis{opacity:0}
+
+/* bağlantılar */
+.yol{grid-area:yol;margin-top:36px}
+.yol li{border-top:1px solid var(--cizgi)}
+.yol li:last-child{border-bottom:1px solid var(--cizgi)}
+.yol a{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:54px;padding:10px 0}
+.yol a::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--yazi);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+.yol a:hover::after,.yol a:focus-visible::after{transform:scaleX(1)}
+.yol-ad{font-size:20px;font-weight:420;line-height:1.2;letter-spacing:-.01em}
+.yol-logo img{height:15px;width:auto}
+.yol-adres{font-family:var(--mono);font-size:13px;color:var(--soluk);white-space:nowrap}
+
+/* hakkında */
+.hak{grid-area:hak;margin-top:88px}
+.hak-baslik{font-family:var(--mono);font-size:13px;font-weight:400;color:var(--soluk)}
+.hak-ic{margin-top:20px;display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+.hak-portre{display:block;flex:none;width:80px;height:80px;border-radius:50%;overflow:hidden;background:#E1DED6}
+.hak-portre img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+.hak p{max-width:36ch}
+.hak a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
+
+.alt{grid-area:alt;margin-top:88px;padding-top:20px;border-top:1px solid var(--cizgi);font-family:var(--mono);font-size:13px;color:var(--soluk)}
+
+@media (min-width:900px){
+  :root{--kenar:clamp(40px,5vw,72px)}
+  body{font-size:18px}
+  .sayfa{
+    padding-top:clamp(72px,9vw,120px);padding-bottom:56px;
+    grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(40px,6vw,104px);
+    grid-template-areas:"bas kap" "yol kap" "hak kap" "alt alt";
+    grid-template-rows:auto auto 1fr auto;
+  }
+  .kap{margin-top:8px;align-self:start;position:sticky;top:48px}
+  .yol{margin-top:56px}
+  .yol a{min-height:58px}
+  .hak{margin-top:72px}
+  .hak-ic{flex-direction:row;gap:24px}
+  .alt{margin-top:120px}
+}
+@media (prefers-reduced-motion:reduce){
+  .yol a::after,.kap-ad{transition:none}
+}
